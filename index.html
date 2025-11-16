@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maison Chromatique — Luxury Palette Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #050509;
+      --card-bg: rgba(10, 10, 16, 0.92);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text-main: #f5f2ea;
+      --text-muted: #a7a3b9;
+      --accent: #f0d3a8;
+      --chip-bg: rgba(255, 255, 255, 0.02);
+      --chip-border: rgba(255, 255, 255, 0.12);
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #141422 0%, #050509 55%, #020207 100%);
+      color: var(--text-main);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 32px 20px;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      transition: background 800ms ease;
+    }
+
+    /* Intro fade */
+    body.preload .page-shell {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    body.ready .page-shell {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 800ms ease, transform 800ms ease;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      inset: -20%;
+      background: radial-gradient(circle at 20% 0%, rgba(255, 215, 160, 0.12), transparent 60%),
+                  radial-gradient(circle at 80% 90%, rgba(120, 180, 255, 0.12), transparent 55%);
+      filter: blur(30px);
+      opacity: 0.8;
+      pointer-events: none;
+      transition: background 900ms ease, opacity 600ms ease, transform 400ms ease;
+      z-index: 0;
+    }
+
+    /* Cursor glow */
+    .cursor-glow {
+      position: fixed;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.16;
+      background: radial-gradient(circle at center, rgba(240, 211, 168, 0.8), transparent 70%);
+      filter: blur(24px);
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      transition: opacity 400ms ease;
+    }
+
+    @media (max-width: 768px) {
+      .cursor-glow {
+        display: none;
+      }
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand-initials {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    .brand-initials::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 120%;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(240, 211, 168, 0.0), rgba(240, 211, 168, 0.85), rgba(240, 211, 168, 0.0));
+      opacity: 0.7;
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(240, 211, 168, 0.85);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 840px) {
+      body {
+        padding: 24px 16px;
+      }
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .intro-panel {
+      padding-right: 10px;
+    }
+
+    .intro-eyebrow {
+      letter-spacing: 0.3em;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(32px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .intro-subtitle {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 360px;
+      margin-bottom: 28px;
+    }
+
+    .mood-selector-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 420px;
+    }
+
+    .mood-button {
+      border-radius: 999px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.02), rgba(8, 8, 14, 0.9));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 220ms ease, transform 160ms ease, box-shadow 220ms ease, letter-spacing 200ms ease;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+    }
+
+    .mood-button:hover {
+      border-color: rgba(240, 211, 168, 0.65);
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .mood-button.active {
+      border-color: rgba(240, 211, 168, 0.95);
+      background: radial-gradient(circle at top left, rgba(240, 211, 168, 0.18), rgba(8, 8, 14, 0.96));
+      letter-spacing: 0.02em;
+    }
+
+    .mood-main {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .mood-caption {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .palette-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 18px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 260px;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .palette-card::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle at top, rgba(240, 211, 168, 0.05), transparent 60%);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .palette-card.animate-in {
+      animation: fadeInUp 580ms ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .palette-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .palette-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label-overline {
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .current-mood-name {
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .current-mood-tagline {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .hex-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .hex-hint span {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .swatch-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .swatch {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #111019;
+      display: flex;
+      flex-direction: column;
+      min-height: 100px;
+      cursor: pointer;
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background 220ms ease;
+      position: relative;
+    }
+
+    .swatch:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.8);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: #14131f;
+    }
+
+    .swatch::after {
+      content: "Click to copy";
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .swatch:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .swatch-color-block {
+      flex: 1 1 auto;
+      min-height: 64px;
+      transition: background 520ms ease;
+    }
+
+    .swatch-meta {
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(4, 4, 8, 0.95);
+    }
+
+    .swatch-name {
+      font-size: 11px;
+    }
+
+    .swatch-hex {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .palette-story {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .palette-story strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .palette-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-button {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(5, 5, 10, 0.92);
+      padding: 6px 14px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 200ms ease, background 200ms ease, transform 140ms ease, box-shadow 200ms ease, color 200ms ease;
+    }
+
+    .ghost-button:hover {
+      border-color: rgba(240, 211, 168, 0.85);
+      background: radial-gradient(circle at top left, rgba(240, 211, 168, 0.16), rgba(5, 5, 10, 0.98));
+      color: var(--text-main);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .ghost-button-icon {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(240, 211, 168, 0.8);
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-right {
+      text-align: right;
+    }
+
+    .footer-right span {
+      opacity: 0.7;
+    }
+
+    /* Library modal */
+    .library-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.92));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+
+    .library-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .library-modal {
+      width: min(880px, 100% - 32px);
+      max-height: min(560px, 100% - 64px);
+      background: rgba(7, 7, 14, 0.98);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9);
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(18px);
+      transform: translateY(10px);
+      opacity: 0;
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .library-modal-backdrop.open .library-modal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .library-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .library-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .library-overline {
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .library-title {
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .library-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 380px;
+      line-height: 1.5;
+    }
+
+    .library-close {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(5, 5, 10, 0.92);
+      padding: 6px 12px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 200ms ease, background 200ms ease, color 200ms ease, transform 120ms ease;
+    }
+
+    .library-close:hover {
+      border-color: rgba(240, 211, 168, 0.9);
+      background: radial-gradient(circle at top left, rgba(240, 211, 168, 0.16), rgba(5, 5, 10, 0.98));
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .library-content {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .library-category-block {
+      margin-bottom: 14px;
+    }
+
+    .library-category-title {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .library-mood {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.02), rgba(10, 10, 18, 0.96));
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 200ms ease, transform 140ms ease, box-shadow 200ms ease;
+    }
+
+    .library-mood:hover {
+      border-color: rgba(240, 211, 168, 0.9);
+      background: radial-gradient(circle at top left, rgba(240, 211, 168, 0.14), rgba(10, 10, 18, 0.98));
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9);
+    }
+
+    .library-mood-name {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .library-mood-tagline {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Toast for copy feedback */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(8, 8, 14, 0.96);
+      border: 1px solid rgba(240, 211, 168, 0.6);
+      color: var(--text-main);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 20;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body class="preload">
+  <div class="ambient-orb" id="ambientOrb"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="page-shell">
+    <header>
+      <div class="brand-mark">
+        <div class="brand-initials">AF</div>
+        <div class="brand-tagline">Maison Chromatique</div>
+      </div>
+      <div class="chip">
+        <span class="chip-dot"></span>
+        luxury colours, generated in real time
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Left: Intro & Mood Selector -->
+      <section class="intro-panel">
+        <div class="intro-eyebrow">Digital colour atelier</div>
+        <h1>Curated palettes for modern luxury brands.</h1>
+        <p class="intro-subtitle">
+          Explore colour stories inspired by coastal villas, Parisian ateliers, old-money libraries and midnight walks in Rome — all generated live in your browser.
+        </p>
+
+        <div class="mood-selector">
+          <div class="mood-selector-label">Select a narrative</div>
+          <div class="mood-grid" id="moodGrid">
+            <!-- Buttons populated by JS -->
+          </div>
+          <button class="ghost-button" id="openLibraryBtn" style="margin-top: 12px;">
+            <span class="ghost-button-icon"></span>
+            Explore full colour library
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Palette Card -->
+      <section class="palette-card" id="paletteCard">
+        <div class="palette-header-row">
+          <div class="palette-titles">
+            <div class="label-overline">Current story</div>
+            <div class="current-mood-name" id="currentMoodName">Capri Sunset</div>
+            <div class="current-mood-tagline" id="currentMoodTagline">Warm, effortless coastal luxury.</div>
+          </div>
+          <div class="hex-hint">
+            HEX values for designers<br />
+            <span>click any swatch to copy</span>
+          </div>
+        </div>
+
+        <div class="swatch-row" id="swatchRow">
+          <!-- Swatches populated by JS -->
+        </div>
+
+        <p class="palette-story" id="paletteStory">
+          <strong>Capri Sunset</strong> blends sun-washed linen, quiet stone and citrus-touched amber —
+          a palette built for relaxed, elevated storytelling that feels like golden hour on the Tyrrhenian coast.
+        </p>
+
+        <div class="palette-actions">
+          <button class="ghost-button" id="copyCssBtn">
+            <span class="ghost-button-icon"></span>
+            Copy as CSS variables
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div>Built with <span style="color: var(--accent);">vibe-coding</span> — translating feelings into interfaces.</div>
+      <div class="footer-right">
+        <span>Concept &amp; code by Alex Faquet</span>
+      </div>
+    </footer>
+
+    <!-- Colour Library Modal -->
+    <div class="library-modal-backdrop" id="libraryBackdrop">
+      <div class="library-modal" id="libraryModal">
+        <div class="library-header">
+          <div class="library-title-block">
+            <div class="library-overline">Maison library</div>
+            <div class="library-title">Colour stories archive</div>
+            <div class="library-subtitle">
+              Browse the full curation of palettes by narrative. Selecting a story will update the main canvas.
+            </div>
+          </div>
+          <button class="library-close" id="libraryCloseBtn" aria-label="Close library">
+            Close
+          </button>
+        </div>
+
+        <div class="library-content" id="libraryContent">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const moods = [
+      {
+        id: "capri-sunset",
+        name: "Capri Sunset",
+        tagline: "Warm, effortless coastal luxury.",
+        category: "Coastal Escapes",
+        featured: true,
+        story:
+          "Capri Sunset blends sun-washed linen, quiet stone and citrus-touched amber — a palette for relaxed, elevated storytelling that feels like golden hour on the Tyrrhenian coast.",
+        ambientBackground:
+          "radial-gradient(circle at 12% 0%, rgba(251, 205, 150, 0.26), transparent 65%), radial-gradient(circle at 88% 96%, rgba(112, 162, 214, 0.26), transparent 58%)",
+        swatches: [
+          { name: "Sunlit Linen", hex: "#F4E9DD" },
+          { name: "Sea Cliff Stone", hex: "#C3B7A4" },
+          { name: "Citrus Amber", hex: "#F2B278" },
+          { name: "Deep Tyrrhenian", hex: "#273449" }
+        ]
+      },
+      {
+        id: "paris-atelier",
+        name: "Paris Atelier",
+        tagline: "Soft light, drafts and couture on the rail.",
+        category: "Ateliers & Studios",
+        featured: true,
+        story:
+          "Paris Atelier captures soft plaster walls, graphite sketches and silk muslins. It is a muted studio palette, built for brands that whisper rather than shout.",
+        ambientBackground:
+          "radial-gradient(circle at 16% 10%, rgba(245, 226, 210, 0.26), transparent 60%), radial-gradient(circle at 80% 100%, rgba(166, 162, 200, 0.22), transparent 55%)",
+        swatches: [
+          { name: "Plaster White", hex: "#F5EAD7" },
+          { name: "Graphite Draft", hex: "#77727A" },
+          { name: "Muslin Taupe", hex: "#C9B9A7" },
+          { name: "Ink Charcoal", hex: "#2B262C" }
+        ]
+      },
+      {
+        id: "old-money-library",
+        name: "Old Money Library",
+        tagline: "Leather, oak and dust-softened green.",
+        category: "Heritage Interiors",
+        featured: true,
+        story:
+          "Old Money Library weaves together polished walnut, aged leather and muted bottle green, designed for heritage houses and narratives of legacy and discretion.",
+        ambientBackground:
+          "radial-gradient(circle at 16% 0%, rgba(206, 160, 112, 0.27), transparent 62%), radial-gradient(circle at 82% 100%, rgba(57, 98, 78, 0.34), transparent 58%)",
+        swatches: [
+          { name: "Aged Parchment", hex: "#E6D8C5" },
+          { name: "Bottle Green", hex: "#3F5C4A" },
+          { name: "Walnut Panel", hex: "#6E4A33" },
+          { name: "Library Night", hex: "#1F1712" }
+        ]
+      },
+      {
+        id: "midnight-rome",
+        name: "Midnight in Rome",
+        tagline: "Stone, shadow and a hint of gold leaf.",
+        category: "Noir & Night",
+        featured: true,
+        story:
+          "Midnight in Rome is built from basalt stone, cool navy and a restrained gold — ideal for brands with a modern, architectural edge and a taste for chiaroscuro.",
+        ambientBackground:
+          "radial-gradient(circle at 12% 4%, rgba(210, 185, 130, 0.25), transparent 60%), radial-gradient(circle at 88% 100%, rgba(34, 64, 102, 0.38), transparent 58%)",
+        swatches: [
+          { name: "Marble Veil", hex: "#DCD3C5" },
+          { name: "Basalt Night", hex: "#1F2230" },
+          { name: "Navy Shadow", hex: "#273751" },
+          { name: "Gilded Edge", hex: "#C9A56A" }
+        ]
+      },
+      {
+        id: "milan-showroom",
+        name: "Milan Showroom",
+        tagline: "Polished concrete, glass and spotlighted leather.",
+        category: "Ateliers & Studios",
+        featured: false,
+        story:
+          "Milan Showroom distils polished concrete, cool glass and tan leather into a precise, directional palette for contemporary luxury houses.",
+        ambientBackground:
+          "radial-gradient(circle at 8% 6%, rgba(210, 210, 210, 0.22), transparent 58%), radial-gradient(circle at 92% 100%, rgba(96, 122, 152, 0.3), transparent 56%)",
+        swatches: [
+          { name: "Gallery White", hex: "#F2F2F2" },
+          { name: "Concrete Cool", hex: "#B3B5BB" },
+          { name: "Showroom Tan", hex: "#C08B59" },
+          { name: "Spotlight Steel", hex: "#2C3240" }
+        ]
+      },
+      {
+        id: "alpine-chalet",
+        name: "Alpine Chalet",
+        tagline: "Snow light, timber and ember gold.",
+        category: "Heritage Interiors",
+        featured: false,
+        story:
+          "Alpine Chalet layers cool mountain light with smoked timber and ember gold, ideal for quiet, winter narratives and intimate hospitality brands.",
+        ambientBackground:
+          "radial-gradient(circle at 12% 0%, rgba(230, 241, 248, 0.22), transparent 60%), radial-gradient(circle at 86% 100%, rgba(122, 81, 54, 0.32), transparent 58%)",
+        swatches: [
+          { name: "Snowfall White", hex: "#EEF3F7" },
+          { name: "Pine Shadow", hex: "#3A4B46" },
+          { name: "Smoked Timber", hex: "#6B4A33" },
+          { name: "Ember Gold", hex: "#D39A58" }
+        ]
+      },
+      {
+        id: "tokyo-gallery",
+        name: "Tokyo Gallery",
+        tagline: "Ink-black glass and neon reflections.",
+        category: "Noir & Night",
+        featured: false,
+        story:
+          "Tokyo Gallery combines ink-black glass, muted neon and soft grey to create a cinematic, night-driven palette for future-facing brands.",
+        ambientBackground:
+          "radial-gradient(circle at 10% 10%, rgba(210, 110, 200, 0.26), transparent 58%), radial-gradient(circle at 88% 100%, rgba(90, 130, 210, 0.32), transparent 56%)",
+        swatches: [
+          { name: "Gallery Fog", hex: "#D7D9E3" },
+          { name: "Ink Glass", hex: "#1A1B24" },
+          { name: "Muted Neon", hex: "#C25CA9" },
+          { name: "Blue Reflection", hex: "#3A5A9A" }
+        ]
+      },
+      {
+        id: "desert-pavilion",
+        name: "Desert Pavilion",
+        tagline: "Canvas, sand and evening terracotta.",
+        category: "Coastal Escapes",
+        featured: false,
+        story:
+          "Desert Pavilion draws from stretched canvas, dune sand and evening terracotta, crafted for resort, spa and destination hospitality identities.",
+        ambientBackground:
+          "radial-gradient(circle at 14% 0%, rgba(244, 215, 182, 0.26), transparent 62%), radial-gradient(circle at 88% 100%, rgba(190, 119, 86, 0.33), transparent 58%)",
+        swatches: [
+          { name: "Canvas Ecru", hex: "#F3E4D2" },
+          { name: "Dune Sand", hex: "#D8BB96" },
+          { name: "Terracotta Dusk", hex: "#B46A47" },
+          { name: "Shadow Niche", hex: "#3A2B26" }
+        ]
+      }
+    ];
+
+    const moodGrid = document.getElementById("moodGrid");
+    const ambientOrb = document.getElementById("ambientOrb");
+    const paletteCard = document.getElementById("paletteCard");
+    const swatchRow = document.getElementById("swatchRow");
+    const currentMoodName = document.getElementById("currentMoodName");
+    const currentMoodTagline = document.getElementById("currentMoodTagline");
+    const paletteStory = document.getElementById("paletteStory");
+    const cursorGlow = document.getElementById("cursorGlow");
+    const toast = document.getElementById("toast");
+    const copyCssBtn = document.getElementById("copyCssBtn");
+
+    const libraryBackdrop = document.getElementById("libraryBackdrop");
+    const libraryModal = document.getElementById("libraryModal");
+    const libraryContent = document.getElementById("libraryContent");
+    const libraryCloseBtn = document.getElementById("libraryCloseBtn");
+    const openLibraryBtn = document.getElementById("openLibraryBtn");
+
+    let activeMoodId = "capri-sunset";
+    let toastTimeout;
+
+    function buildMoodButtons() {
+      // Only show featured moods in the main grid
+      const featuredMoods = moods.filter(m => m.featured);
+
+      featuredMoods.forEach(mood => {
+        const btn = document.createElement("button");
+        btn.className = "mood-button";
+        btn.dataset.moodId = mood.id;
+
+        const main = document.createElement("div");
+        main.className = "mood-main";
+        main.textContent = mood.name;
+
+        const caption = document.createElement("div");
+        caption.className = "mood-caption";
+        caption.textContent = mood.tagline;
+
+        btn.appendChild(main);
+        btn.appendChild(caption);
+        moodGrid.appendChild(btn);
+
+        btn.addEventListener("click", () => {
+          if (mood.id !== activeMoodId) {
+            setMood(mood.id);
+          }
+        });
+      });
+    }
+
+    function setMood(moodId) {
+      const mood = moods.find(m => m.id === moodId);
+      if (!mood) return;
+
+      activeMoodId = moodId;
+
+      // Update active state on buttons
+      document.querySelectorAll(".mood-button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.moodId === moodId);
+      });
+
+      // Trigger soft animation on palette card
+      paletteCard.classList.remove("animate-in");
+      void paletteCard.offsetWidth; // Force reflow to restart animation
+      paletteCard.classList.add("animate-in");
+
+      // Update ambient glow
+      ambientOrb.style.background = mood.ambientBackground;
+
+      // Update texts
+      currentMoodName.textContent = mood.name;
+      currentMoodTagline.textContent = mood.tagline;
+      paletteStory.innerHTML =
+        `<strong>${mood.name}</strong> ${mood.story.replace(mood.name, "").trim()}`;
+
+      // Update swatches
+      renderSwatches(mood.swatches);
+    }
+
+    function renderSwatches(swatches) {
+      swatchRow.innerHTML = "";
+      swatches.forEach(swatch => {
+        const card = document.createElement("div");
+        card.className = "swatch";
+        card.dataset.hex = swatch.hex;
+
+        const colorBlock = document.createElement("div");
+        colorBlock.className = "swatch-color-block";
+        colorBlock.style.background = swatch.hex;
+
+        const meta = document.createElement("div");
+        meta.className = "swatch-meta";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "swatch-name";
+        nameEl.textContent = swatch.name;
+
+        const hexEl = document.createElement("div");
+        hexEl.className = "swatch-hex";
+        hexEl.textContent = swatch.hex;
+
+        meta.appendChild(nameEl);
+        meta.appendChild(hexEl);
+        card.appendChild(colorBlock);
+        card.appendChild(meta);
+        swatchRow.appendChild(card);
+
+        card.addEventListener("click", () => copyHexToClipboard(swatch.hex));
+      });
+    }
+
+    function renderMoodLibrary() {
+      libraryContent.innerHTML = "";
+
+      // Group moods by category
+      const byCategory = {};
+      moods.forEach(m => {
+        const cat = m.category || "Other";
+        if (!byCategory[cat]) byCategory[cat] = [];
+        byCategory[cat].push(m);
+      });
+
+      Object.keys(byCategory).forEach(category => {
+        const block = document.createElement("div");
+        block.className = "library-category-block";
+
+        const title = document.createElement("div");
+        title.className = "library-category-title";
+        title.textContent = category;
+
+        const grid = document.createElement("div");
+        grid.className = "library-grid";
+
+        byCategory[category].forEach(mood => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "library-mood";
+          item.dataset.moodId = mood.id;
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "library-mood-name";
+          nameEl.textContent = mood.name;
+
+          const taglineEl = document.createElement("div");
+          taglineEl.className = "library-mood-tagline";
+          taglineEl.textContent = mood.tagline;
+
+          item.appendChild(nameEl);
+          item.appendChild(taglineEl);
+          grid.appendChild(item);
+
+          item.addEventListener("click", () => {
+            setMood(mood.id);
+            closeLibrary();
+          });
+        });
+
+        block.appendChild(title);
+        block.appendChild(grid);
+        libraryContent.appendChild(block);
+      });
+    }
+
+    function openLibrary() {
+      renderMoodLibrary();
+      libraryBackdrop.classList.add("open");
+    }
+
+    function closeLibrary() {
+      libraryBackdrop.classList.remove("open");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 1600);
+    }
+
+    async function copyHexToClipboard(hex) {
+      try {
+        await navigator.clipboard.writeText(hex);
+        showToast(`Copied ${hex}`);
+      } catch (err) {
+        showToast("Unable to copy");
+      }
+    }
+
+    async function copyCssVariables() {
+      const mood = moods.find(m => m.id === activeMoodId);
+      if (!mood) return;
+
+      const lines = mood.swatches.map((sw, index) => {
+        const baseName = sw.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return `  --${activeMoodId}-${index + 1}-${baseName}: ${sw.hex};`;
+      });
+
+      const cssBlock = `:root {\n${lines.join("\n")}\n}`;
+
+      try {
+        await navigator.clipboard.writeText(cssBlock);
+        showToast("CSS variables copied");
+      } catch (err) {
+        showToast("Unable to copy CSS");
+      }
+    }
+
+    // Cursor glow follow
+    function handleMouseMove(e) {
+      const x = e.clientX;
+      const y = e.clientY;
+
+      cursorGlow.style.left = x + "px";
+      cursorGlow.style.top = y + "px";
+
+      // Subtle parallax for ambient orb
+      const factor = 0.02;
+      const translateX = (window.innerWidth / 2 - x) * factor;
+      const translateY = (window.innerHeight / 2 - y) * factor;
+      ambientOrb.style.transform = `translate(${translateX}px, ${translateY}px)`;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildMoodButtons();
+      setMood(activeMoodId);
+
+      // Intro fade
+      requestAnimationFrame(() => {
+        document.body.classList.remove("preload");
+        document.body.classList.add("ready");
+      });
+
+      // Mouse / parallax
+      document.addEventListener("mousemove", handleMouseMove);
+
+      // Copy CSS button
+      copyCssBtn.addEventListener("click", copyCssVariables);
+
+      // Library modal events
+      if (openLibraryBtn) {
+        openLibraryBtn.addEventListener("click", openLibrary);
+      }
+      if (libraryCloseBtn) {
+        libraryCloseBtn.addEventListener("click", closeLibrary);
+      }
+      libraryBackdrop.addEventListener("click", (e) => {
+        if (e.target === libraryBackdrop) {
+          closeLibrary();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeLibrary();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
